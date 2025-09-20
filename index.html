@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 관객 마술 연습 (음성)</title>
+<style>
+    body { font-family: Arial; background: #1c1c1c; color: #fff; text-align: center; padding: 10px; }
+    #cameraContainer { position: relative; display: inline-block; }
+    video { width: 100%; max-width: 400px; border: 3px solid #fff; border-radius: 10px; }
+    #reaction { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); font-size: 2em; }
+    #feedback { margin-top: 15px; font-size: 1.1em; min-height: 50px; }
+    button { padding: 10px 20px; border-radius: 5px; border: none; margin-top: 10px; font-size: 1em; cursor: pointer; }
+</style>
+</head>
+<body>
+<h1>AI 관객 마술 연습 (음성)</h1>
+
+<div id="cameraContainer">
+    <video id="video" autoplay playsinline></video>
+    <div id="reaction">🤔</div>
+</div>
+
+<div>
+    <button id="startBtn">🎤 마술 지시 시작</button>
+</div>
+
+<div id="feedback"></div>
+
+<script>
+// --- 카메라 연결 (전면) ---
+const video = document.getElementById('video');
+navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false })
+    .then(stream => { video.srcObject = stream; })
+    .catch(err => { alert('카메라 연결 실패: ' + err); });
+
+// --- AI 관객 반응 시뮬레이션 ---
+function simulateAI(command) {
+    const reactions = ["😮", "🤔", "😲", "😕", "😂"];
+    const feedbacks = [
+        "좋아요! 반응이 자연스럽네요.",
+        "포스 타이밍이 조금 빠른 것 같아요.",
+        "관객 시선 유도가 아주 좋습니다!",
+        "마지막 동작이 살짝 급했어요.",
+        "완벽합니다! 관객이 놀랐어요."
+    ];
+
+    let reaction = reactions[Math.floor(Math.random() * reactions.length)];
+    let feedback = feedbacks[Math.floor(Math.random() * feedbacks.length)];
+
+    document.getElementById('reaction').innerText = reaction;
+
+    setTimeout(() => {
+        document.getElementById('feedback').innerText = "AI 관객 피드백: " + feedback;
+    }, 1000);
+}
+
+// --- 음성 인식 설정 ---
+const startBtn = document.getElementById('startBtn');
+let recognition;
+
+if('webkitSpeechRecognition' in window){
+    recognition = new webkitSpeechRecognition();
+    recognition.lang = 'ko-KR';
+    recognition.interimResults = false;
+    recognition.continuous = false;
+
+    recognition.onresult = function(event){
+        const command = event.results[0][0].transcript;
+        simulateAI(command);
+    };
+
+    recognition.onerror = function(event){
+        alert("음성 인식 오류: " + event.error);
+    };
+} else {
+    alert("브라우저가 Web Speech API를 지원하지 않습니다.");
+}
+
+// --- 음성 시작 버튼 ---
+startBtn.onclick = function(){
+    if(recognition) recognition.start();
+};
+</script>
+</body>
+</html>
